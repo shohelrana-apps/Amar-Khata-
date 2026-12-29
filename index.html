@@ -147,7 +147,7 @@ body.hm .grid{margin-top:10px;row-gap:7px}body.hm .grid button{font-size:11.5px;
 body.hm .mid{margin-top:-9px}body.hm .moreb{height:30px;min-width:122px;font-size:13px;padding:0 12px}
 body.hm .card{margin-top:11px}
 </style></head><body>
-<div id="login" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:24px;text-align:center"><h2>আমার খাতা</h2><p id="lmsg">অপেক্ষা করুন…</p><small>সংস্করণ ৩</small><button id="gbtn" class="pri" style="padding:14px 24px" hidden>Gmail দিয়ে লগইন করুন</button></div>
+<div id="login" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:24px;text-align:center"><h2>আমার খাতা</h2><p id="lmsg">অপেক্ষা করুন…</p><small>সংস্করণ ৪</small><button id="gbtn" class="pri" style="padding:14px 24px" hidden>Gmail দিয়ে লগইন করুন</button></div>
 <main id="app"></main><nav id="nav"></nav><div id="drawer"></div><dialog id="dlg"></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -204,7 +204,7 @@ function render(){
   const bs=s.people.map(bal),due=bs.filter(x=>x>0).reduce((a,x)=>a+x,0),owe=bs.filter(x=>x<0).reduce((a,x)=>a+x,0),dn=bs.filter(x=>x>0).length;
   const items=[['stock','bank','স্টক হিসাব'],['notes','note','ব্যবসার নোট'],['soon','phone','রিচার্জ'],['reminders','alarm','রিমাইন্ডার'],['soon','pay','বিল পেমেন্ট'],['group','bell','গ্রুপ তাগাদা'],['backup','cloud','ডাটা ব্যাকআপ'],['group','msg','মেসেজ'],['calls','call','কল করুন'],['restore','♻️','ডাটা ফেরত'],['report','📄','রিপোর্ট'],['shops','🏪','মাল্টি ব্যবসা'],['cash','💰','ক্যাশবক্স']];
   const nc=s.people.filter(p=>p.type=='c').length,n=x=>x.toLocaleString('bn-BD');
-  h=`<div class="top home">${btn('shops',esc(s.name)+' ▾','shop')}<span class="grow"><small class="cs">${CS.text}</small></span>${btn('group',ic('msg')+(dn?`<i>${n(dn)}</i>`:''),'ic')}${btn('help','?','q')}</div>
+  h=`<div class="top home">${btn('shops',esc(s.name)+' ▾','shop')}<span class="grow"><small class="cs">${CS.text}</small></span>${btn('group',ic('msg')+(dn?`<i>${n(dn)}</i>`:''),'ic')}${btn('help','?','q')}${btn('account','⋮','ic')}</div>
   <button class="banner" data-a="report"><svg viewBox="0 0 80 70" width="84" aria-hidden="true"><path d="M14 22 50 8l10 30H20z" fill="#fff" stroke="#81b98a" stroke-width="3"/><rect x="8" y="24" width="60" height="42" rx="7" fill="#81b98a"/><rect x="48" y="37" width="26" height="16" rx="5" fill="#66a672"/><circle cx="56" cy="45" r="3" fill="#fff"/></svg><span><b>বাকি কার্ড</b><em>সব বাকি এক নজরে</em><small>গ্রাহকের বাকি, পরিশোধ ও ইতিহাস</small></span></button>
   <div class="grid">${items.slice(0,more?13:8).map((x,i)=>btn(x[0],`<b style="background:${['#f0dede','#f7ecda','#e0eee0','#f0dede'][i%4]}">${I[x[1]]?ic(x[1],['#b71c1c','#ff9800','#4caf50','#b71c1c'][i%4]):x[1]}</b>${x[2]}${x[0]=='reminders'&&dues().length?' ('+num(dues().length)+')':''}`,!more&&i>3?'fade':'')).join('')}</div>
   <div class="mid">${btn('toggleMore',more?'কম দেখুন ︿':'আরও ৫ টি দেখুন ﹀','moreb')}</div>
@@ -552,10 +552,14 @@ auth.onAuthStateChanged(u=>{
  if(CS.out)return;
  if(!u){if(CS.uid)return location.reload();return gate('নিজের হিসাব দেখতে লগইন করুন।',true)}
  if(CS.uid){if(CS.uid!=u.uid)location.reload();return}
- CS.uid=u.uid;CS.email=u.email;switchUser(u.uid);$('#login').style.display='none';render();cloudInit();
+ CS.uid=u.uid;CS.email=u.email;CS.user=u;switchUser(u.uid);$('#login').style.display='none';render();cloudInit();
 });
 const oldSettings=A.settings;
 A.settings=()=>{oldSettings();$('#dlg .act').insertAdjacentHTML('beforebegin','<p><small>'+esc(CS.email)+'</small></p><p>'+btn('logout','🚪 লগআউট')+'</p>')};
+A.account=()=>{const u=CS.user;if(!u)return;const when=t=>t?date(Date.parse(t)):'—',pic=String(u.photoURL||'');
+ modal('<h3>আমার অ্যাকাউন্ট</h3>'+(pic.startsWith('https://')?'<p style="text-align:center"><img src="'+esc(pic)+'" alt="প্রোফাইল ছবি" referrerpolicy="no-referrer" style="width:80px;height:80px;border-radius:50%"></p>':'')+
+ [['নাম',u.displayName],['Gmail',u.email],['মোবাইল',u.phoneNumber],['প্রথম লগইন',when(u.metadata.creationTime)],['সর্বশেষ লগইন',when(u.metadata.lastSignInTime)]].filter(x=>x[1]).map(x=>'<p><small>'+x[0]+'</small><br><b style="overflow-wrap:anywhere">'+esc(x[1])+'</b></p>').join('')+
+ '<p class="cs">'+esc(CS.text)+'</p><p>'+btn('logout','🚪 লগআউট')+'</p>')};
 A.logout=()=>{
  if(!CS.ready||CS.pending||CS.busy)return alertBox('এখনো ক্লাউডে সেভ শেষ হয়নি। ইন্টারনেট চালু রেখে একটু পরে আবার চেষ্টা করুন।');
  CS.out=true;gate('লগআউট হচ্ছে…');$('#dlg').close();
