@@ -270,7 +270,7 @@ const ic=(n,c='currentColor')=>`<svg viewBox="0 0 24 24" fill="${c}" fill-rule="
 function drawMenu(){if(!drawer){$('#drawer').innerHTML='';return}const s=S(),it=a=>a.map(x=>btn(x[0],`<span>${x[1]}</span>${x[2]}`,'mi',x[3]||'')).join('');
  $('#drawer').innerHTML=`<div class="scrim" data-a="closeMenu"></div><aside><button class="mh" data-a="editShop"><span>${esc(Array.from(s.name).slice(0,2).join(''))}</span><div><b>${esc(s.name)}</b><br>${esc(intl(s.phone))}</div>›</button>
  <h4>হিসাবপত্র</h4>${it([['tab','👛','বাকির হিসাব','home'],['tab','💳','খরচের হিসাব','exp'],['tab','👤','মালিকের হিসাব','own'],['tab','🛒','ক্রয় বিক্রয় হিসাব','trade'],['daily','📈','সারাদিনের রিপোর্ট (সব)'],['report','⬇️','প্রিন্ট রিপোর্ট ডাউনলোড (PDF/CSV)']])}
- <h4>অন্যান্য</h4>${it([['cards','💳','বাল্ক বাকির কার্ড'],['activity','🕘','অ্যাক্টিভিটি লগ'],['importBox','↕️','টালিখাতা থেকে বাল্ক ইমপোর্ট'],['bin','♻️','রিসাইকেল বিন'],['refer','🔗','রেফারেল এন্ড আর্ন'],['settings','⚙️','সেটিংস']])}
+ <h4>অন্যান্য</h4>${it([['cards','💳','বাল্ক বাকির কার্ড'],['activity','🕘','অ্যাক্টিভিটি লগ'],['importBox','↕️','টালিখাতা থেকে বাল্ক ইমপোর্ট'],['bin','♻️','রিসাইকেল বিন'],['refer','🔗','রেফারেল এন্ড আর্ন'],['account','✉️','Gmail / অ্যাকাউন্ট'],['settings','⚙️','সেটিংস']])}
  <p class="ver">আমার খাতা<br><small>ভার্সন - ১.০</small></p></aside>`}
 const A={
  openMenu:()=>{drawer=true},closeMenu:()=>{drawer=false},
@@ -556,7 +556,7 @@ auth.onAuthStateChanged(u=>{
 });
 const oldSettings=A.settings;
 A.settings=()=>{oldSettings();$('#dlg .act').insertAdjacentHTML('beforebegin','<p><small>'+esc(CS.email)+'</small></p><p>'+btn('logout','🚪 লগআউট')+'</p>')};
-A.account=()=>{const u=CS.user;if(!u)return;const when=t=>t?date(Date.parse(t)):'—',pic=String(u.photoURL||'');
+A.account=()=>{const u=CS.user;if(!u)return gate('নিজের হিসাব দেখতে লগইন করুন।',true);const when=t=>t?date(Date.parse(t)):'—',pic=String(u.photoURL||'');
  modal('<h3>আমার অ্যাকাউন্ট</h3>'+(pic.startsWith('https://')?'<p style="text-align:center"><img src="'+esc(pic)+'" alt="প্রোফাইল ছবি" referrerpolicy="no-referrer" style="width:80px;height:80px;border-radius:50%"></p>':'')+
  [['নাম',u.displayName],['Gmail',u.email],['মোবাইল',u.phoneNumber],['প্রথম লগইন',when(u.metadata.creationTime)],['সর্বশেষ লগইন',when(u.metadata.lastSignInTime)]].filter(x=>x[1]).map(x=>'<p><small>'+x[0]+'</small><br><b style="overflow-wrap:anywhere">'+esc(x[1])+'</b></p>').join('')+
  '<p class="cs">'+esc(CS.text)+'</p><p>'+btn('logout','🚪 লগআউট')+'</p>')};
