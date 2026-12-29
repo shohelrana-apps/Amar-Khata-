@@ -558,7 +558,7 @@ async function cloudInit(){
   const has=D.shops.some(s=>s.people.length||s.cash.length||s.stock.length||s.notes.length);
   if((!m.exists&&has)||(m.exists&&(D.at||0)>m.data().at)){D.at=D.at||Date.now();await push()}else csSet('☁️ ক্লাউডে সেভ হয়েছে');
   CS.ref('meta').onSnapshot(s=>{if(s.exists&&!CS.busy&&!CS.pending&&s.data().at>(D.at||0))pull(s.data()).catch(()=>{})},()=>{});
- }catch(e){csSet('⚠️ ক্লাউডে সংযোগ হয়নি ('+((e&&e.code)||'offline')+')');setTimeout(cloudInit,20000)}
+ }catch(e){csSet('⚠️ ক্লাউডে সংযোগ হয়নি ('+((e&&e.code)||'offline')+')');CS.err=String((e&&e.message)||e);setTimeout(cloudInit,20000)}
 }
 if(typeof firebase=='undefined'){$('#lmsg').textContent='এখানে লগইন করা যায় না। অ্যাপের ওয়েব লিংকটি Chrome-এ খুলুন।';$('#login .spin').remove()}else{
 firebase.initializeApp({apiKey:"AIzaSyC93i_O1u5YPhR40-b2FfBVMupJD8rIvNI",authDomain:"amar-khata-84eee.firebaseapp.com",projectId:"amar-khata-84eee",storageBucket:"amar-khata-84eee.firebasestorage.app",messagingSenderId:"737042734129",appId:"1:737042734129:web:35a6ec64d0758f05bcc910"});
@@ -584,7 +584,7 @@ A.settings=()=>{oldSettings();$('#dlg .act').insertAdjacentHTML('beforebegin','<
 A.account=()=>{const u=CS.user;if(!u)return;const when=t=>t?date(Date.parse(t)):'—',pic=String(u.photoURL||'');
  modal('<h3>আমার অ্যাকাউন্ট</h3>'+(pic.startsWith('https://')?'<p style="text-align:center"><img src="'+esc(pic)+'" alt="প্রোফাইল ছবি" referrerpolicy="no-referrer" style="width:80px;height:80px;border-radius:50%"></p>':'')+
  [['নাম',u.displayName],['Gmail',u.email],['মোবাইল',u.phoneNumber],['প্রথম লগইন',when(u.metadata.creationTime)],['সর্বশেষ লগইন',when(u.metadata.lastSignInTime)]].filter(x=>x[1]).map(x=>'<p><small>'+x[0]+'</small><br><b style="overflow-wrap:anywhere">'+esc(x[1])+'</b></p>').join('')+
- '<p class="cs">'+esc(CS.text)+'</p><p>'+btn('logout','🚪 লগআউট')+'</p>')};
+ '<p class="cs">'+esc(CS.text)+'</p>'+(CS.err&&CS.text.startsWith('⚠️')?'<p style="overflow-wrap:anywhere"><small>'+esc(CS.err)+'</small></p>':'')+'<p>'+btn('logout','🚪 লগআউট')+'</p>')};
 A.logout=()=>{
  if(!CS.ready||CS.pending||CS.busy)return alertBox('এখনো ক্লাউডে সেভ শেষ হয়নি। ইন্টারনেট চালু রেখে একটু পরে আবার চেষ্টা করুন।');
  CS.out=true;gate('লগআউট হচ্ছে…');$('#dlg').close();
