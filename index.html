@@ -147,7 +147,30 @@ body.hm .grid{margin-top:10px;row-gap:7px}body.hm .grid button{font-size:11.5px;
 body.hm .mid{margin-top:-9px}body.hm .moreb{height:30px;min-width:122px;font-size:13px;padding:0 12px}
 body.hm .card{margin-top:11px}
 </style></head><body>
-<div id="login" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:24px;text-align:center"><h2>আমার খাতা</h2><p id="lmsg">অপেক্ষা করুন…</p><small>সংস্করণ ৪</small><button id="gbtn" class="pri" style="padding:14px 24px" hidden>Gmail দিয়ে লগইন করুন</button></div>
+<style>
+#login{position:fixed;inset:0;z-index:100;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:32px 24px;text-align:center;color:#fff;background:radial-gradient(circle at 85% 8%,#ff8a5055,transparent 40%),linear-gradient(160deg,#d32f2f,#8e1024 55%,#3d0814)}
+#login .box{margin:auto;width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:16px}
+#login svg{width:104px;height:104px;border-radius:28px;box-shadow:0 14px 34px #0006}
+#login h1{margin:4px 0 0;font-size:2.3rem;color:#fff}
+#login p{margin:0;color:#ffe3df;line-height:1.6}
+#login ul{list-style:none;margin:6px 0;padding:6px 18px;width:100%;box-sizing:border-box;background:#ffffff17;border:1px solid #ffffff2e;border-radius:18px;text-align:left}
+#login li{padding:10px 0}
+#login li+li{border-top:1px solid #ffffff22}
+#gbtn{width:100%;padding:16px;border:0;border-radius:999px;background:#fff;color:#8e1024;font:inherit;font-weight:700;font-size:1.05rem;box-shadow:0 10px 24px #0005}
+#gbtn:active{transform:scale(.97)}
+#login .spin{width:34px;height:34px;border-radius:50%;border:4px solid #ffffff44;border-top-color:#fff;animation:sp .8s linear infinite}
+#login .spin:has(+#gbtn:not([hidden])){display:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<div id="login"><div class="box">
+<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#b71c1c"/><rect x="136" y="104" width="240" height="304" rx="28" fill="#fff8ec"/><path fill="#e8a33a" d="M174 104h16v304h-16z"/><path fill="#b71c1c" d="M218 176h126v20H218zm0 52h126v20H218zm0 52h126v20H218z"/><rect x="270" y="332" width="74" height="34" rx="10" fill="#14733b"/></svg>
+<h1>আমার খাতা</h1>
+<p>দোকানের সব হিসাব, এক জায়গায়</p>
+<ul><li>📒 বাকি ও ক্যাশের হিসাব</li><li>☁️ ক্লাউডে অটো সেভ</li><li>🔒 আপনার হিসাব শুধু আপনার</li></ul>
+<p id="lmsg">অপেক্ষা করুন…</p>
+<div class="spin"></div>
+<button id="gbtn" hidden>Gmail দিয়ে লগইন করুন</button>
+</div></div>
 <main id="app"></main><nav id="nav"></nav><div id="drawer"></div><dialog id="dlg"></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -204,7 +227,7 @@ function render(){
   const bs=s.people.map(bal),due=bs.filter(x=>x>0).reduce((a,x)=>a+x,0),owe=bs.filter(x=>x<0).reduce((a,x)=>a+x,0),dn=bs.filter(x=>x>0).length;
   const items=[['stock','bank','স্টক হিসাব'],['notes','note','ব্যবসার নোট'],['soon','phone','রিচার্জ'],['reminders','alarm','রিমাইন্ডার'],['soon','pay','বিল পেমেন্ট'],['group','bell','গ্রুপ তাগাদা'],['backup','cloud','ডাটা ব্যাকআপ'],['group','msg','মেসেজ'],['calls','call','কল করুন'],['restore','♻️','ডাটা ফেরত'],['report','📄','রিপোর্ট'],['shops','🏪','মাল্টি ব্যবসা'],['cash','💰','ক্যাশবক্স']];
   const nc=s.people.filter(p=>p.type=='c').length,n=x=>x.toLocaleString('bn-BD');
-  h=`<div class="top home">${btn('shops',esc(s.name)+' ▾','shop')}<span class="grow"><small class="cs">${CS.text}</small></span>${btn('group',ic('msg')+(dn?`<i>${n(dn)}</i>`:''),'ic')}${btn('help','?','q')}${btn('account','⋮','ic')}</div>
+  h=`<div class="top home">${btn('shops',esc(s.name)+' ▾','shop')}<span class="grow"><small class="cs">${CS.text}</small></span>${btn('help','?','q')}</div>
   <button class="banner" data-a="report"><svg viewBox="0 0 80 70" width="84" aria-hidden="true"><path d="M14 22 50 8l10 30H20z" fill="#fff" stroke="#81b98a" stroke-width="3"/><rect x="8" y="24" width="60" height="42" rx="7" fill="#81b98a"/><rect x="48" y="37" width="26" height="16" rx="5" fill="#66a672"/><circle cx="56" cy="45" r="3" fill="#fff"/></svg><span><b>বাকি কার্ড</b><em>সব বাকি এক নজরে</em><small>গ্রাহকের বাকি, পরিশোধ ও ইতিহাস</small></span></button>
   <div class="grid">${items.slice(0,more?13:8).map((x,i)=>btn(x[0],`<b style="background:${['#f0dede','#f7ecda','#e0eee0','#f0dede'][i%4]}">${I[x[1]]?ic(x[1],['#b71c1c','#ff9800','#4caf50','#b71c1c'][i%4]):x[1]}</b>${x[2]}${x[0]=='reminders'&&dues().length?' ('+num(dues().length)+')':''}`,!more&&i>3?'fade':'')).join('')}</div>
   <div class="mid">${btn('toggleMore',more?'কম দেখুন ︿':'আরও ৫ টি দেখুন ﹀','moreb')}</div>
@@ -269,8 +292,9 @@ const I={alarm:'M12 4a9 9 0 110 18 9 9 0 010-18zm-1 4v6l5 3 1-1.700-4-2.300V8zM6
 const ic=(n,c='currentColor')=>`<svg viewBox="0 0 24 24" fill="${c}" fill-rule="evenodd" aria-hidden="true"><path d="${I[n]}"/></svg>`;
 function drawMenu(){if(!drawer){$('#drawer').innerHTML='';return}const s=S(),it=a=>a.map(x=>btn(x[0],`<span>${x[1]}</span>${x[2]}`,'mi',x[3]||'')).join('');
  $('#drawer').innerHTML=`<div class="scrim" data-a="closeMenu"></div><aside><button class="mh" data-a="editShop"><span>${esc(Array.from(s.name).slice(0,2).join(''))}</span><div><b>${esc(s.name)}</b><br>${esc(intl(s.phone))}</div>›</button>
+ ${CS.user?btn('account','<span>👤</span><div style="min-width:0;overflow-wrap:anywhere;text-align:left"><b>'+esc(CS.user.displayName||'আমার অ্যাকাউন্ট')+'</b><br><small>'+esc(CS.email)+'</small></div>','mi'):''}
  <h4>হিসাবপত্র</h4>${it([['tab','👛','বাকির হিসাব','home'],['tab','💳','খরচের হিসাব','exp'],['tab','👤','মালিকের হিসাব','own'],['tab','🛒','ক্রয় বিক্রয় হিসাব','trade'],['daily','📈','সারাদিনের রিপোর্ট (সব)'],['report','⬇️','প্রিন্ট রিপোর্ট ডাউনলোড (PDF/CSV)']])}
- <h4>অন্যান্য</h4>${it([['cards','💳','বাল্ক বাকির কার্ড'],['activity','🕘','অ্যাক্টিভিটি লগ'],['importBox','↕️','টালিখাতা থেকে বাল্ক ইমপোর্ট'],['bin','♻️','রিসাইকেল বিন'],['refer','🔗','রেফারেল এন্ড আর্ন'],['account','✉️','Gmail / অ্যাকাউন্ট'],['settings','⚙️','সেটিংস']])}
+ <h4>অন্যান্য</h4>${it([['cards','💳','বাল্ক বাকির কার্ড'],['activity','🕘','অ্যাক্টিভিটি লগ'],['importBox','↕️','টালিখাতা থেকে বাল্ক ইমপোর্ট'],['bin','♻️','রিসাইকেল বিন'],['refer','🔗','রেফারেল এন্ড আর্ন'],['settings','⚙️','সেটিংস']])}
  <p class="ver">আমার খাতা<br><small>ভার্সন - ১.০</small></p></aside>`}
 const A={
  openMenu:()=>{drawer=true},closeMenu:()=>{drawer=false},
@@ -536,6 +560,7 @@ async function cloudInit(){
   CS.ref('meta').onSnapshot(s=>{if(s.exists&&!CS.busy&&!CS.pending&&s.data().at>(D.at||0))pull(s.data()).catch(()=>{})},()=>{});
  }catch(e){csSet('⚠️ ক্লাউডে সংযোগ হয়নি');setTimeout(cloudInit,20000)}
 }
+if(typeof firebase=='undefined'){$('#lmsg').textContent='এখানে লগইন করা যায় না। অ্যাপের ওয়েব লিংকটি Chrome-এ খুলুন।';$('#login .spin').remove()}else{
 firebase.initializeApp({apiKey:"AIzaSyC93i_O1u5YPhR40-b2FfBVMupJD8rIvNI",authDomain:"amar-khata-84eee.firebaseapp.com",projectId:"amar-khata-84eee",storageBucket:"amar-khata-84eee.firebasestorage.app",messagingSenderId:"737042734129",appId:"1:737042734129:web:35a6ec64d0758f05bcc910"});
 const auth=firebase.auth(),fs=firebase.firestore();
 const gate=(msg,button)=>{$('#login').style.display='flex';$('#lmsg').textContent=msg;$('#gbtn').hidden=!button};
@@ -556,7 +581,7 @@ auth.onAuthStateChanged(u=>{
 });
 const oldSettings=A.settings;
 A.settings=()=>{oldSettings();$('#dlg .act').insertAdjacentHTML('beforebegin','<p><small>'+esc(CS.email)+'</small></p><p>'+btn('logout','🚪 লগআউট')+'</p>')};
-A.account=()=>{const u=CS.user;if(!u)return gate('নিজের হিসাব দেখতে লগইন করুন।',true);const when=t=>t?date(Date.parse(t)):'—',pic=String(u.photoURL||'');
+A.account=()=>{const u=CS.user;if(!u)return;const when=t=>t?date(Date.parse(t)):'—',pic=String(u.photoURL||'');
  modal('<h3>আমার অ্যাকাউন্ট</h3>'+(pic.startsWith('https://')?'<p style="text-align:center"><img src="'+esc(pic)+'" alt="প্রোফাইল ছবি" referrerpolicy="no-referrer" style="width:80px;height:80px;border-radius:50%"></p>':'')+
  [['নাম',u.displayName],['Gmail',u.email],['মোবাইল',u.phoneNumber],['প্রথম লগইন',when(u.metadata.creationTime)],['সর্বশেষ লগইন',when(u.metadata.lastSignInTime)]].filter(x=>x[1]).map(x=>'<p><small>'+x[0]+'</small><br><b style="overflow-wrap:anywhere">'+esc(x[1])+'</b></p>').join('')+
  '<p class="cs">'+esc(CS.text)+'</p><p>'+btn('logout','🚪 লগআউট')+'</p>')};
@@ -566,5 +591,6 @@ A.logout=()=>{
  auth.signOut().then(()=>{['','_synced','_before','_owner'].forEach(k=>localStorage.removeItem(KEY+k));location.reload()});
 };
 render();
+}
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body></html>
