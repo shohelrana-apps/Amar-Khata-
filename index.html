@@ -558,7 +558,7 @@ async function cloudInit(){
   const has=D.shops.some(s=>s.people.length||s.cash.length||s.stock.length||s.notes.length);
   if((!m.exists&&has)||(m.exists&&(D.at||0)>m.data().at)){D.at=D.at||Date.now();await push()}else csSet('☁️ ক্লাউডে সেভ হয়েছে');
   CS.ref('meta').onSnapshot(s=>{if(s.exists&&!CS.busy&&!CS.pending&&s.data().at>(D.at||0))pull(s.data()).catch(()=>{})},()=>{});
- }catch(e){csSet('⚠️ ক্লাউডে সংযোগ হয়নি');setTimeout(cloudInit,20000)}
+ }catch(e){csSet('⚠️ ক্লাউডে সংযোগ হয়নি ('+((e&&e.code)||'offline')+')');setTimeout(cloudInit,20000)}
 }
 if(typeof firebase=='undefined'){$('#lmsg').textContent='এখানে লগইন করা যায় না। অ্যাপের ওয়েব লিংকটি Chrome-এ খুলুন।';$('#login .spin').remove()}else{
 firebase.initializeApp({apiKey:"AIzaSyC93i_O1u5YPhR40-b2FfBVMupJD8rIvNI",authDomain:"amar-khata-84eee.firebaseapp.com",projectId:"amar-khata-84eee",storageBucket:"amar-khata-84eee.firebasestorage.app",messagingSenderId:"737042734129",appId:"1:737042734129:web:35a6ec64d0758f05bcc910"});
