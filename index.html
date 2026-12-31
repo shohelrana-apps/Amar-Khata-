@@ -527,6 +527,8 @@ async function custPdf(r){
 var CS={ready:false,timer:null,busy:false,text:'☁️ সংযোগ হচ্ছে…',ref:null,last:'',pending:false};
 const strip=d=>{const {at,...x}=d;return JSON.stringify(x)};
 function csSet(t){CS.text=t;document.querySelectorAll('.cs').forEach(e=>e.textContent=t)}
+addEventListener('online',()=>{if(!CS.uid)return;if(!CS.ready)cloudInit();else if(CS.pending){clearTimeout(CS.timer);push()}});
+addEventListener('offline',()=>csSet('📴 অফলাইন — ফোনে সেভ হচ্ছে'));
 function cloudChanged(){const j=strip(D);if(j===CS.last)return;CS.last=j;D.at=Date.now();CS.pending=true;if(CS.ready){csSet('☁️ সেভ হচ্ছে…');clearTimeout(CS.timer);CS.timer=setTimeout(push,1500)}}
 async function push(){
  if(!CS.ready)return;if(CS.busy){CS.timer=setTimeout(push,1500);return}CS.busy=true;CS.pending=false;
@@ -545,7 +547,8 @@ async function pull(meta){
  if(!$('#dlg').open&&!document.activeElement.matches('input,textarea'))render();
 }
 async function cloudInit(){
- CS.last=strip(D);
+ if(CS.ready||CS.starting)return;CS.starting=true;clearTimeout(CS.retry);
+ CS.last=CS.last||strip(D);
  try{
   const uid=CS.uid;CS.ref=k=>fs.doc('users/'+uid+'/data/'+k);
   const m=await CS.ref('meta').get();
@@ -558,7 +561,8 @@ async function cloudInit(){
   const has=D.shops.some(s=>s.people.length||s.cash.length||s.stock.length||s.notes.length);
   if((!m.exists&&has)||(m.exists&&(D.at||0)>m.data().at)){D.at=D.at||Date.now();await push()}else csSet('☁️ ক্লাউডে সেভ হয়েছে');
   CS.ref('meta').onSnapshot(s=>{if(s.exists&&!CS.busy&&!CS.pending&&s.data().at>(D.at||0))pull(s.data()).catch(()=>{})},()=>{});
- }catch(e){csSet('⚠️ ক্লাউডে সংযোগ হয়নি ('+((e&&(e.code||e.name))||'offline')+')');CS.err=String((e&&e.message)||e);setTimeout(cloudInit,20000)}
+ }catch(e){csSet('⚠️ ক্লাউডে সংযোগ হয়নি ('+((e&&(e.code||e.name))||'offline')+')');CS.err=String((e&&e.message)||e);if(!navigator.onLine)csSet('📴 অফলাইন — ফোনে সেভ হচ্ছে');CS.retry=setTimeout(cloudInit,20000)}
+ CS.starting=false;
 }
 if(typeof firebase=='undefined'){$('#lmsg').textContent='এখানে লগইন করা যায় না। অ্যাপের ওয়েব লিংকটি Chrome-এ খুলুন।';$('#login .spin').remove()}else{
 firebase.initializeApp({apiKey:"AIzaSyC93i_O1u5YPhR40-b2FfBVMupJD8rIvNI",authDomain:"amar-khata-84eee.firebaseapp.com",projectId:"amar-khata-84eee",storageBucket:"amar-khata-84eee.firebasestorage.app",messagingSenderId:"737042734129",appId:"1:737042734129:web:35a6ec64d0758f05bcc910"});
