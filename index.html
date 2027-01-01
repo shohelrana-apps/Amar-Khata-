@@ -581,6 +581,12 @@ A.seenAll=()=>{notes().forEach(x=>{(D.seen=D.seen||[]).push(x.id);clearShown(x.i
 A.allow=()=>{if(!('Notification' in window))return alertBox('এই ব্রাউজারে নোটিফিকেশন চলে না।');Notification.requestPermission().then(p=>{if(p!='granted')return alertBox('অনুমতি দেওয়া হয়নি। ব্রাউজারের সাইট সেটিংস থেকে Notifications চালু করুন।');notify();A.alerts()})};
 document.addEventListener('visibilitychange',()=>notify());
 setInterval(notify,60000);setTimeout(notify,5000);
+// সর্বশেষ অ্যাপ খোলা ও ব্যাকআপের সময়
+const markTime=k=>{try{localStorage.setItem(KEY+k+CS.uid,Date.now())}catch(e){}};
+const timeOf=k=>{try{const t=+localStorage.getItem(KEY+k+CS.uid);return t?date(t):'—'}catch(e){return '—'}};
+const oldCsSet=csSet;
+csSet=t=>{if(CS.uid&&String(t).includes('সেভ হয়েছে'))markTime('_backup_');return oldCsSet(t)};
+document.addEventListener('visibilitychange',()=>{if(CS.uid&&!document.hidden)markTime('_open_')});
 if(typeof firebase=='undefined'){$('#lmsg').textContent='এখানে লগইন করা যায় না। অ্যাপের ওয়েব লিংকটি Chrome-এ খুলুন।';$('#login .spin').remove()}else{
 firebase.initializeApp({apiKey:"AIzaSyC93i_O1u5YPhR40-b2FfBVMupJD8rIvNI",authDomain:"amar-khata-84eee.firebaseapp.com",projectId:"amar-khata-84eee",storageBucket:"amar-khata-84eee.firebasestorage.app",messagingSenderId:"737042734129",appId:"1:737042734129:web:35a6ec64d0758f05bcc910"});
 const auth=firebase.auth();var fs=firebase.firestore();
@@ -598,14 +604,17 @@ auth.onAuthStateChanged(u=>{
  if(CS.out)return;
  if(!u){if(CS.uid)return location.reload();return gate('নিজের হিসাব দেখতে লগইন করুন।',true)}
  if(CS.uid){if(CS.uid!=u.uid)location.reload();return}
- CS.uid=u.uid;CS.email=u.email;CS.user=u;switchUser(u.uid);$('#login').style.display='none';render();cloudInit();
+ CS.uid=u.uid;CS.email=u.email;markTime('_open_');CS.user=u;switchUser(u.uid);$('#login').style.display='none';render();cloudInit();
 });
 const oldSettings=A.settings;
 A.settings=()=>{oldSettings();$('#dlg .act').insertAdjacentHTML('beforebegin','<p><small>'+esc(CS.email)+'</small></p><p>'+btn('logout','🚪 লগআউট')+'</p>')};
 A.account=()=>{const u=CS.user;if(!u)return;const when=t=>t?date(Date.parse(t)):'—',pic=String(u.photoURL||'');
- modal('<h3>আমার অ্যাকাউন্ট</h3>'+(pic.startsWith('https://')?'<p style="text-align:center"><img src="'+esc(pic)+'" alt="প্রোফাইল ছবি" referrerpolicy="no-referrer" style="width:80px;height:80px;border-radius:50%"></p>':'')+
- [['নাম',u.displayName],['Gmail',u.email],['মোবাইল',u.phoneNumber],['প্রথম লগইন',when(u.metadata.creationTime)],['সর্বশেষ লগইন',when(u.metadata.lastSignInTime)]].filter(x=>x[1]).map(x=>'<p><small>'+x[0]+'</small><br><b style="overflow-wrap:anywhere">'+esc(x[1])+'</b></p>').join('')+
- '<p class="cs">'+esc(CS.text)+'</p>'+(CS.err&&CS.text.startsWith('⚠️')?'<p style="overflow-wrap:anywhere"><small>'+esc(CS.err)+'</small></p>':'')+'<p>'+btn('logout','🚪 লগআউট')+'</p>')};
+ const row=x=>'<p><small>'+x[0]+'</small><br><b style="overflow-wrap:anywhere">'+esc(x[1])+'</b></p>';
+ modal('<h3>আমার অ্যাকাউন্ট</h3><details><summary style="list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:8px 0">'+
+ (pic.startsWith('https://')?'<img src="'+esc(pic)+'" alt="" referrerpolicy="no-referrer" style="width:52px;height:52px;border-radius:50%">':'<span style="font-size:2rem">👤</span>')+
+ '<span style="min-width:0;overflow-wrap:anywhere"><b>'+esc(u.displayName||'আমার অ্যাকাউন্ট')+'</b><br><small>'+esc(u.email)+'</small></span><span style="margin-left:auto">▾</span></summary>'+
+ [['মোবাইল',u.phoneNumber],['প্রথম লগইন',when(u.metadata.creationTime)],['সর্বশেষ লগইন',when(u.metadata.lastSignInTime)],['সর্বশেষ অ্যাপ খোলা',timeOf('_open_')],['সর্বশেষ ব্যাকআপ',timeOf('_backup_')]].filter(x=>x[1]).map(row).join('')+
+ '<p class="cs">'+esc(CS.text)+'</p>'+(CS.err&&CS.text.startsWith('⚠️')?'<p style="overflow-wrap:anywhere"><small>'+esc(CS.err)+'</small></p>':'')+'<p>'+btn('logout','🚪 লগআউট')+'</p></details>')};
 A.logout=()=>{
  if(!CS.ready||CS.pending||CS.busy)return alertBox('এখনো ক্লাউডে সেভ শেষ হয়নি। ইন্টারনেট চালু রেখে একটু পরে আবার চেষ্টা করুন।');
  CS.out=true;gate('লগআউট হচ্ছে…');$('#dlg').close();
